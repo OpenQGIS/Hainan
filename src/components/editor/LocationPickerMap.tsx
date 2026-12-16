@@ -145,26 +145,38 @@ export function LocationPickerMap({
     };
   }, []);
 
-  // Switch basemap
+  // Switch basemap in-place (keep current viewport, align CRS shift when switching AMap <-> OSM)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || basemapRef.current === basemap) return;
+    const prevCrs = BASEMAPS[basemapRef.current].crs;
+    const nextCrs = BASEMAPS[basemap].crs;
     basemapRef.current = basemap;
+    if (prevCrs !== nextCrs) {
+      const c = map.getCenter();
+      const [alignedLng, alignedLat] = toMapCoord(c.lng, c.lat, prevCrs, nextCrs);
+      map.jumpTo({ center: [alignedLng, alignedLat], zoom: map.getZoom() });
+    }
     map.setStyle(buildStyle(basemap));
   }, [basemap]);
 
-  // Sync external lng/lat changes to marker & map center
+  // Sync external lng/lat changes to marker (only fly when lng/lat itself changed, not on basemap switch)
+  const prevCoordRef = useRef<string>('');
   useEffect(() => {
     const map = mapRef.current;
     const marker = markerRef.current;
     if (!map || !marker || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
     const [mLng, mLat] = toMapCoord(lng, lat, crs, BASEMAPS[basemap].crs);
     marker.setLngLat([mLng, mLat]);
-    const currentCenter = map.getCenter();
-    const dist = Math.hypot(currentCenter.lng - mLng, currentCenter.lat - mLat);
-    if (dist > 0.002) {
-      map.flyTo({ center: [mLng, mLat], zoom: Math.max(map.getZoom(), 12.5), duration: 450 });
+    const coordKey = `${lng},${lat}`;
+    if (prevCoordRef.current && prevCoordRef.current !== coordKey) {
+      const currentCenter = map.getCenter();
+      const dist = Math.hypot(currentCenter.lng - mLng, currentCenter.lat - mLat);
+      if (dist > 0.002) {
+        map.flyTo({ center: [mLng, mLat], zoom: Math.max(map.getZoom(), 12.5), duration: 450 });
+      }
     }
+    prevCoordRef.current = coordKey;
   }, [lng, lat, crs, basemap]);
 
   // Render live heading cone on editor picker marker

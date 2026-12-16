@@ -77,6 +77,13 @@ export function MapCanvas() {
   const fitBoundsTrigger = useMapStore((s) => s.fitBoundsTrigger);
   const setActivePoiId = useMapStore((s) => s.setActivePoiId);
 
+  const poisRef = useRef(pois);
+  const crsRef = useRef(crs);
+  const activePoiIdRef = useRef(activePoiId);
+  poisRef.current = pois;
+  crsRef.current = crs;
+  activePoiIdRef.current = activePoiId;
+
   const filteredPois = useMemo(
     () => filterPois(pois, searchQuery, selectedCity, selectedCategory),
     [pois, searchQuery, selectedCity, selectedCategory]
@@ -108,7 +115,7 @@ export function MapCanvas() {
       });
     };
 
-    const persistCamera = () => {
+    const handleMoveEnd = () => {
       const c = map.getCenter();
       saveViewPrefs({
         camera: {
@@ -116,27 +123,48 @@ export function MapCanvas() {
           zoom: Number(map.getZoom().toFixed(2)),
         },
       });
+
+      // Deselect active POI if it is no longer inside the current viewport
+      const currentActiveId = activePoiIdRef.current;
+      if (currentActiveId) {
+        const activePoi = poisRef.current.find((p) => p.id === currentActiveId);
+        if (activePoi) {
+          const targetCrs = BASEMAPS[basemapRef.current].crs;
+          const [lng, lat] = toMapCoord(activePoi.lng, activePoi.lat, crsRef.current, targetCrs);
+          if (!map.getBounds().contains([lng, lat])) {
+            setActivePoiId(null);
+          }
+        }
+      }
     };
 
     map.on('zoom', syncHeadingVisibility);
-    map.on('moveend', persistCamera);
+    map.on('moveend', handleMoveEnd);
     mapRef.current = map;
 
     return () => {
       map.off('zoom', syncHeadingVisibility);
-      map.off('moveend', persistCamera);
+      map.off('moveend', handleMoveEnd);
       markersRef.current.forEach((m) => m.remove());
       markersRef.current.clear();
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [setActivePoiId]);
 
-  // Switch basemap
+  // Switch basemap in-place (keep current viewport, only align CRS shift if switching AMap <-> OSM)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || basemapRef.current === basemap) return;
+    const prevCrs = BASEMAPS[basemapRef.current].crs;
+    const nextCrs = BASEMAPS[basemap].crs;
     basemapRef.current = basemap;
+
+    if (prevCrs !== nextCrs) {
+      const c = map.getCenter();
+      const [alignedLng, alignedLat] = toMapCoord(c.lng, c.lat, prevCrs, nextCrs);
+      map.jumpTo({ center: [alignedLng, alignedLat], zoom: map.getZoom() });
+    }
     map.setStyle(buildBasemapStyle(basemap));
   }, [basemap]);
 
@@ -268,20 +296,20 @@ export function MapCanvas() {
     });
   }, [filteredPois, activePoiId, basemap, crs, markerMode, setActivePoiId]);
 
-  // Fly to active POI
+  // Fly to active POI ONLY when activePoiId changes (never on basemap switch)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !activePoiId) return;
-    const poi = pois.find((p) => p.id === activePoiId);
+    const poi = poisRef.current.find((p) => p.id === activePoiId);
     if (!poi) return;
-    const [lng, lat] = toMapCoord(poi.lng, poi.lat, crs, BASEMAPS[basemap].crs);
+    const [lng, lat] = toMapCoord(poi.lng, poi.lat, crsRef.current, BASEMAPS[basemapRef.current].crs);
     map.flyTo({
       center: [lng, lat],
       zoom: Math.max(map.getZoom(), 11.5),
       duration: 750,
       essential: true,
     });
-  }, [activePoiId, pois, crs, basemap]);
+  }, [activePoiId]);
 
   // Fit bounds when requested
   useEffect(() => {
