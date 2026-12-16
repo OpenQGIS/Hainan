@@ -51,7 +51,7 @@ export function App() {
   }
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden bg-stone-100">
+    <div className="h-[100dvh] w-screen flex overflow-hidden bg-stone-100">
       <Sidebar />
 
       <main className="relative flex-1 h-full min-w-0">

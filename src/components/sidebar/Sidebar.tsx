@@ -41,8 +41,22 @@ export function Sidebar() {
 
   if (!sidebarOpen) return null;
 
+  const handleSelectPoi = (id: string) => {
+    setActivePoiId(id);
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+  };
+
   return (
-    <aside className="w-80 shrink-0 h-full bg-white border-r border-stone-200/90 flex flex-col z-20 shadow-sm">
+    <>
+      {/* Mobile backdrop */}
+      <div
+        className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px] md:hidden"
+        onClick={() => setSidebarOpen(false)}
+      />
+
+      <aside className="fixed inset-y-0 left-0 w-[86vw] max-w-sm z-40 md:static md:w-80 md:z-20 shrink-0 h-full bg-white border-r border-stone-200/90 flex flex-col shadow-xl md:shadow-sm">
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-stone-100 flex items-start justify-between gap-2">
         <div>
@@ -166,7 +180,7 @@ export function Sidebar() {
               <button
                 key={poi.id}
                 type="button"
-                onClick={() => setActivePoiId(poi.id)}
+                onClick={() => handleSelectPoi(poi.id)}
                 className={`w-full text-left flex gap-3 p-2 rounded-xl border transition-all ${
                   isActive
                     ? 'bg-teal-50/70 border-teal-600/60 shadow-xs'
@@ -241,5 +255,6 @@ export function Sidebar() {
         </span>
       </div>
     </aside>
+    </>
   );
 }

@@ -68,7 +68,7 @@ export const useMapStore = create<MapStoreState>((set) => ({
   activePoiId: null,
   basemap: 'amap-standard',
   markerMode: 'photo',
-  sidebarOpen: true,
+  sidebarOpen: typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   fitBoundsTrigger: 0,
   lightbox: null,
 

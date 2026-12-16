@@ -46,9 +46,14 @@ export function PoiDrawer() {
   };
 
   return (
-    <aside className="w-[400px] max-w-[92vw] shrink-0 h-full bg-white border-l border-stone-200/90 flex flex-col z-20 shadow-xl">
+    <aside className="fixed inset-x-0 bottom-0 h-[62dvh] rounded-t-2xl z-30 md:static md:w-[400px] md:h-full md:rounded-none md:z-20 shrink-0 bg-white border-t md:border-t-0 md:border-l border-stone-200/90 flex flex-col shadow-2xl md:shadow-xl">
+      {/* Mobile drag indicator */}
+      <div className="pt-2 pb-0.5 flex justify-center md:hidden">
+        <div className="w-10 h-1 rounded-full bg-stone-300" />
+      </div>
+
       {/* Header */}
-      <div className="px-5 pt-4 pb-3.5 border-b border-stone-100 flex items-start justify-between gap-3">
+      <div className="px-4 md:px-5 pt-2.5 md:pt-4 pb-3 border-b border-stone-100 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span
