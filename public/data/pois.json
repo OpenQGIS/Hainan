@@ -20,7 +20,7 @@
       ],
       "photos": [
         {
-          "url": "images/东郊椰林.jpg",
+          "url": "images/文昌_东郊椰林.jpg",
           "caption": "航拍穿行于无边椰林海与碧蓝海湾之间的海岸公路"
         }
       ]
@@ -42,18 +42,19 @@
       ],
       "photos": [
         {
-          "url": "images/佛光寺.jpg",
+          "url": "images/文昌_佛光寺.jpg",
           "caption": "俯拍金佛背影面朝小澳湾白沙滩与深蓝大海"
         }
-      ]
+      ],
+      "heading": 70
     },
     {
       "id": "wenchang-baohujiao",
       "name": "抱虎角",
       "city": "文昌",
       "category": "photo_spot",
-      "lng": 110.941927,
-      "lat": 20.001276,
+      "lng": 110.941453,
+      "lat": 20.002402,
       "day": 1,
       "summary": "原生态花岗岩巨石岬角，标志性的白色海上升降观测栈桥延伸入碧绿海中，非常小众出片。",
       "bestTime": "晴天上午至午后，海水呈现明显的蓝绿渐变",
@@ -64,18 +65,19 @@
       ],
       "photos": [
         {
-          "url": "images/抱虎角.jpg",
+          "url": "images/文昌_抱虎角.jpg",
           "caption": "礁石群前景搭配延伸入海的白色观测栈桥"
         }
-      ]
+      ],
+      "heading": 76
     },
     {
       "id": "wenchang-mulanwan",
       "name": "木兰湾",
       "city": "文昌",
       "category": "beach",
-      "lng": 110.6915,
-      "lat": 20.1588,
+      "lng": 110.690111,
+      "lat": 20.156148,
       "day": 1,
       "summary": "海南岛最北端海湾，集渔船停泊港湾、细腻白沙滩、浅蓝果冻海与大片原生态海岸礁石于一体。",
       "bestTime": "晴天 10:00-15:00 海水最透亮，傍晚可看海岸日落",
@@ -86,7 +88,7 @@
       ],
       "photos": [
         {
-          "url": "images/木兰湾.jpg",
+          "url": "images/文昌_木兰湾.jpg",
           "caption": "渔船海湾、浅蓝果冻海与海岸礁石风光"
         }
       ]
@@ -108,13 +110,13 @@
       ],
       "photos": [
         {
-          "url": "images/风车海岸.jpg",
+          "url": "images/文昌_风车海岸.jpg",
           "caption": "环岛旅游公路粉色车道与绵延海岸的风车阵列"
         }
       ]
     },
     {
-      "id": "poi-9p78",
+      "id": "wenchang-shitou-gongyuan",
       "name": "石头公园",
       "city": "文昌",
       "category": "photo_spot",
@@ -122,8 +124,34 @@
       "lat": 19.634878,
       "photos": [
         {
-          "url": "images/poi-9p78/石头公园-mxpvac30.jpg",
+          "url": "images/文昌_石头公园.jpg",
           "caption": "石头公园",
+          "source": ""
+        }
+      ],
+      "heading": 62
+    },
+    {
+      "id": "baoting-qixianling",
+      "name": "七仙岭",
+      "city": "保亭",
+      "category": "photo_spot",
+      "lng": 109.700608,
+      "lat": 18.701969,
+      "photos": [
+        {
+          "url": "images/保亭_七仙岭_1.jpg",
+          "caption": "",
+          "source": ""
+        },
+        {
+          "url": "images/保亭_七仙岭_2.jpg",
+          "caption": "",
+          "source": ""
+        },
+        {
+          "url": "images/保亭_七仙岭_3.jpg",
+          "caption": "",
           "source": ""
         }
       ]

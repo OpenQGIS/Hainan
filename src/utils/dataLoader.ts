@@ -50,7 +50,7 @@ export async function savePoiDataset(payload: {
   }
 }
 
-export async function uploadPoiImage(file: File, folder?: string): Promise<string> {
+export async function uploadPoiImage(file: File, prefix?: string): Promise<string> {
   const dataBase64 = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
@@ -64,7 +64,7 @@ export async function uploadPoiImage(file: File, folder?: string): Promise<strin
     body: JSON.stringify({
       filename: file.name,
       dataBase64,
-      folder,
+      prefix,
     }),
   });
   if (!res.ok) {

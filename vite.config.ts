@@ -57,10 +57,10 @@ function localDataApiPlugin(): Plugin {
         });
         req.on('end', () => {
           try {
-            const { filename, dataBase64, folder } = JSON.parse(body) as {
+            const { filename, dataBase64, prefix } = JSON.parse(body) as {
               filename?: string;
               dataBase64?: string;
-              folder?: string;
+              prefix?: string;
             };
             if (!filename || !dataBase64) {
               res.statusCode = 400;
@@ -75,25 +75,40 @@ function localDataApiPlugin(): Plugin {
             const safeBase =
               path
                 .basename(filename, ext)
-                .replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '-')
-                .replace(/^-+|-+$/g, '')
+                .replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '_')
+                .replace(/^_+|_+$/g, '')
                 .slice(0, 48) || 'photo';
 
-            const safeFolder = folder
-              ? folder.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '-').replace(/^-+|-+$/g, '')
+            const safePrefix = prefix
+              ? prefix.replace(/[^a-zA-Z0-9\u4e00-\u9fa5-]+/g, '').trim()
               : '';
 
-            const targetDir = safeFolder ? path.join(imagesDir, safeFolder) : imagesDir;
-            fs.mkdirSync(targetDir, { recursive: true });
+            fs.mkdirSync(imagesDir, { recursive: true });
 
-            const uniqueName = `${safeBase}-${Date.now().toString(36)}${safeExt}`;
-            const fullPath = path.join(targetDir, uniqueName);
+            // Avoid duplicating region prefix if filename already starts with it (e.g. "保亭七仙岭_1" or "保亭_七仙岭_1")
+            let baseName = safeBase;
+            if (safePrefix) {
+              if (baseName.startsWith(`${safePrefix}_`)) {
+                // already prefixed cleanly
+              } else if (baseName.startsWith(safePrefix)) {
+                baseName = `${safePrefix}_${baseName.slice(safePrefix.length).replace(/^_+/, '')}`;
+              } else {
+                baseName = `${safePrefix}_${baseName}`;
+              }
+            }
+
+            let finalName = `${baseName}${safeExt}`;
+            let counter = 2;
+            while (fs.existsSync(path.join(imagesDir, finalName))) {
+              finalName = `${baseName}_${counter}${safeExt}`;
+              counter += 1;
+            }
+
+            const fullPath = path.join(imagesDir, finalName);
             const pureBase64 = dataBase64.replace(/^data:[^;]+;base64,/, '');
             fs.writeFileSync(fullPath, Buffer.from(pureBase64, 'base64'));
 
-            const relUrl = safeFolder
-              ? `images/${safeFolder}/${uniqueName}`
-              : `images/${uniqueName}`;
+            const relUrl = `images/${finalName}`;
 
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ ok: true, url: relUrl }));

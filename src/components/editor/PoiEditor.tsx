@@ -188,10 +188,10 @@ export function PoiEditor() {
 
     setUploading(true);
     try {
-      const folder = draft.id.trim() || 'uploads';
+      const regionPrefix = draft.city.trim() || '海南';
       const uploaded: PoiPhoto[] = [];
       for (const file of list) {
-        const url = await uploadPoiImage(file, folder);
+        const url = await uploadPoiImage(file, regionPrefix);
         uploaded.push({ url, caption: '', source: '' });
       }
       setDraft((prev) => {
@@ -477,7 +477,7 @@ export function PoiEditor() {
                   {uploading ? '正在保存图片...' : '拖拽照片到这里，或点击选择'}
                 </span>
                 <span className="mt-1 text-xs text-stone-500">
-                  自动存入 public/data/images/{draft.id || 'uploads'}/
+                  自动按「{draft.city.trim() || '区域'}_文件名」存入 public/data/images/
                 </span>
               </button>
             )}
