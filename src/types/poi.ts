@@ -25,6 +25,8 @@ export interface PoiItem {
   category: PoiCategory;
   lng: number;
   lat: number;
+  /** Camera / viewing azimuth in degrees (0-359, 0 = North, clockwise) */
+  heading?: number;
   summary?: string;
   bestTime?: string;
   tags?: string[];

@@ -2,11 +2,13 @@ import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import { BASEMAPS, DEFAULT_VIEW } from '../../config/map.config';
 import { toMapCoord } from '../../utils/coord';
+import { createHeadingConeElement } from '../../utils/heading';
 import type { BasemapId, CoordinateSystem } from '../../types/poi';
 
 interface LocationPickerMapProps {
   lng: number;
   lat: number;
+  heading?: number;
   crs: CoordinateSystem;
   basemap: BasemapId;
   onBasemapChange: (basemap: BasemapId) => void;
@@ -53,6 +55,7 @@ function buildStyle(basemapId: BasemapId): maplibregl.StyleSpecification {
 export function LocationPickerMap({
   lng,
   lat,
+  heading,
   crs,
   basemap,
   onBasemapChange,
@@ -62,6 +65,7 @@ export function LocationPickerMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  const coneHostRef = useRef<HTMLDivElement | null>(null);
   const basemapRef = useRef<BasemapId>(basemap);
   const onChangeRef = useRef(onChange);
   const crsRef = useRef(crs);
@@ -90,6 +94,11 @@ export function LocationPickerMap({
 
     const el = document.createElement('div');
     el.className = 'relative w-0 h-0';
+    const coneHost = document.createElement('div');
+    coneHost.className = 'pointer-events-none';
+    el.appendChild(coneHost);
+    coneHostRef.current = coneHost;
+
     const dot = document.createElement('div');
     dot.className =
       'absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-teal-600 border-2 border-white shadow-lg ring-4 ring-teal-500/30 cursor-grab';
@@ -157,6 +166,16 @@ export function LocationPickerMap({
       map.flyTo({ center: [mLng, mLat], zoom: Math.max(map.getZoom(), 12.5), duration: 450 });
     }
   }, [lng, lat, crs, basemap]);
+
+  // Render live heading cone on editor picker marker
+  useEffect(() => {
+    const host = coneHostRef.current;
+    if (!host) return;
+    host.innerHTML = '';
+    if (typeof heading === 'number' && Number.isFinite(heading)) {
+      host.appendChild(createHeadingConeElement(heading, true));
+    }
+  }, [heading]);
 
   return (
     <div className={`relative w-full overflow-hidden bg-stone-100 ${className}`}>

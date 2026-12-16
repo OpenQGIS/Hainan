@@ -5,7 +5,10 @@ import { getCategoryMeta } from '../../config/categories.config';
 import { filterPois, useMapStore } from '../../store/useMapStore';
 import { toMapCoord } from '../../utils/coord';
 import { resolvePhotoUrl } from '../../utils/dataLoader';
+import { createHeadingConeElement } from '../../utils/heading';
 import type { BasemapId } from '../../types/poi';
+
+const HEADING_MIN_ZOOM = 17;
 
 function buildBasemapStyle(basemapId: BasemapId): maplibregl.StyleSpecification {
   const cfg = BASEMAPS[basemapId];
@@ -92,9 +95,22 @@ export function MapCanvas() {
     });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+
+    const syncHeadingVisibility = () => {
+      const visible = map.getZoom() >= HEADING_MIN_ZOOM;
+      markersRef.current.forEach((marker) => {
+        const cone = marker.getElement().querySelector<HTMLElement>('[data-heading-cone="true"]');
+        if (cone) {
+          cone.style.opacity = visible ? '1' : '0';
+        }
+      });
+    };
+
+    map.on('zoom', syncHeadingVisibility);
     mapRef.current = map;
 
     return () => {
+      map.off('zoom', syncHeadingVisibility);
       markersRef.current.forEach((m) => m.remove());
       markersRef.current.clear();
       map.remove();
@@ -130,6 +146,11 @@ export function MapCanvas() {
       const el = document.createElement('div');
       el.className = 'relative w-0 h-0 select-none';
       el.style.zIndex = isActive ? '30' : '10';
+
+      if (typeof poi.heading === 'number' && Number.isFinite(poi.heading)) {
+        const cone = createHeadingConeElement(poi.heading, map.getZoom() >= HEADING_MIN_ZOOM);
+        el.appendChild(cone);
+      }
 
       const btn = document.createElement('button');
       btn.type = 'button';

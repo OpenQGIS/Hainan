@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Check,
   Clock,
+  Compass,
   Copy,
   ExternalLink,
   Maximize2,
@@ -14,6 +15,7 @@ import { getCategoryMeta } from '../../config/categories.config';
 import { BASEMAPS } from '../../config/map.config';
 import { useMapStore } from '../../store/useMapStore';
 import { toMapCoord } from '../../utils/coord';
+import { formatHeading } from '../../utils/heading';
 import { SafeImage } from '../common/SafeImage';
 
 export function PoiDrawer() {
@@ -126,6 +128,13 @@ export function PoiDrawer() {
               )}
             </button>
           </div>
+
+          {typeof poi.heading === 'number' && Number.isFinite(poi.heading) && (
+            <div className="flex items-center gap-2 text-stone-600">
+              <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <span>拍摄朝向：{formatHeading(poi.heading)}（地图 17 级以上显示扇形）</span>
+            </div>
+          )}
 
           {poi.bestTime && (
             <div className="flex items-start gap-2 text-stone-600 leading-relaxed">

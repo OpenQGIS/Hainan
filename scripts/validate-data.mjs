@@ -51,6 +51,12 @@ function main() {
         }
       }
 
+      if (poi.heading !== undefined) {
+        if (typeof poi.heading !== 'number' || Number.isNaN(poi.heading) || poi.heading < 0 || poi.heading >= 360) {
+          errors.push(`${prefix}: "heading" must be a number in [0, 360)`);
+        }
+      }
+
       if (!Array.isArray(poi.photos) || poi.photos.length === 0) {
         warnings.push(`${prefix}: no photos attached`);
       } else {

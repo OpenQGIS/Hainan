@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Compass,
   ImagePlus,
   Link2,
   MapPin,
@@ -15,6 +16,7 @@ import { CATEGORY_LIST } from '../../config/categories.config';
 import { BASEMAPS } from '../../config/map.config';
 import { useMapStore } from '../../store/useMapStore';
 import { toMapCoord } from '../../utils/coord';
+import { formatHeading, normalizeHeading } from '../../utils/heading';
 import { savePoiDataset, uploadPoiImage } from '../../utils/dataLoader';
 import { SafeImage } from '../common/SafeImage';
 import { LocationPickerMap } from './LocationPickerMap';
@@ -136,6 +138,10 @@ export function PoiEditor() {
       bestTime: draft.bestTime?.trim() || undefined,
       tags: parsedTags.length ? parsedTags : undefined,
       day: draft.day ? Number(draft.day) : undefined,
+      heading:
+        typeof draft.heading === 'number' && Number.isFinite(draft.heading)
+          ? normalizeHeading(draft.heading)
+          : undefined,
     };
 
     const exists = pois.some((p) => p.id === selectedId);
@@ -686,16 +692,59 @@ export function PoiEditor() {
               />
             </div>
 
+            {/* Heading / View Direction Bar */}
+            <div className="shrink-0 px-3.5 py-1.5 bg-white border-b border-stone-200 flex items-center gap-2 text-[11px]">
+              <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <span className="text-stone-500 shrink-0">朝向</span>
+              <input
+                type="range"
+                min={0}
+                max={359}
+                value={typeof draft.heading === 'number' ? draft.heading : 0}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, heading: Number(e.target.value) }))
+                }
+                className="flex-1 accent-teal-700 h-1.5 cursor-pointer"
+              />
+              <input
+                type="number"
+                min={0}
+                max={359}
+                placeholder="无"
+                value={typeof draft.heading === 'number' ? draft.heading : ''}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    heading: e.target.value === '' ? undefined : normalizeHeading(Number(e.target.value)),
+                  }))
+                }
+                className="w-14 px-1.5 py-0.5 text-[11px] text-center font-mono bg-stone-50 border border-stone-200 rounded focus:outline-none focus:bg-white focus:border-teal-600"
+              />
+              <span className="w-16 text-[11px] text-stone-500 truncate">
+                {typeof draft.heading === 'number' ? formatHeading(draft.heading) : '未设置'}
+              </span>
+              {typeof draft.heading === 'number' && (
+                <button
+                  type="button"
+                  onClick={() => setDraft((prev) => ({ ...prev, heading: undefined }))}
+                  className="text-[10px] text-stone-400 hover:text-rose-600 shrink-0"
+                >
+                  清除
+                </button>
+              )}
+            </div>
+
             <LocationPickerMap
               lng={draft.lng}
               lat={draft.lat}
+              heading={draft.heading}
               crs={crs}
               basemap={basemap}
               onBasemapChange={setBasemap}
               onChange={(nextLng, nextLat) =>
                 setDraft((prev) => ({ ...prev, lng: nextLng, lat: nextLat }))
               }
-              className="flex-1 min-h-[240px]"
+              className="flex-1 min-h-[220px]"
             />
           </div>
         </section>
