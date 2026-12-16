@@ -3,6 +3,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import sharp from 'sharp';
 
 function localDataApiPlugin(): Plugin {
   const dataDir = path.resolve(process.cwd(), 'public', 'data');
@@ -106,7 +107,23 @@ function localDataApiPlugin(): Plugin {
 
             const fullPath = path.join(imagesDir, finalName);
             const pureBase64 = dataBase64.replace(/^data:[^;]+;base64,/, '');
-            fs.writeFileSync(fullPath, Buffer.from(pureBase64, 'base64'));
+            const fileBuffer = Buffer.from(pureBase64, 'base64');
+            fs.writeFileSync(fullPath, fileBuffer);
+
+            // Auto-generate 320px WebP thumbnail asynchronously
+            if (safeExt !== '.svg' && safeExt !== '.gif') {
+              const thumbsDir = path.join(imagesDir, 'thumbs');
+              fs.mkdirSync(thumbsDir, { recursive: true });
+              const thumbPath = path.join(thumbsDir, `${finalName}.webp`);
+              sharp(fileBuffer)
+                .rotate()
+                .resize({ width: 320, withoutEnlargement: true })
+                .webp({ quality: 76 })
+                .toFile(thumbPath)
+                .catch(() => {
+                  // Thumbnail failure should not block original upload
+                });
+            }
 
             const relUrl = `images/${finalName}`;
 

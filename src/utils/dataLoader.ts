@@ -9,6 +9,20 @@ export function resolvePhotoUrl(url: string): string {
   return `./data/${normalized}`;
 }
 
+export function resolveThumbUrl(url: string): string {
+  if (!url) return '';
+  if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('/')) {
+    return url;
+  }
+  const normalized = url.replace(/^\.?\//, '');
+  // Only map flat images/<filename> (non-svg/gif) to images/thumbs/<filename>.webp
+  const match = normalized.match(/^images\/([^/]+)$/);
+  if (match && !/\.(svg|gif)$/i.test(match[1])) {
+    return `./data/images/thumbs/${match[1]}.webp`;
+  }
+  return `./data/${normalized}`;
+}
+
 export async function loadPoiDataset(): Promise<PoiDataset> {
   const res = await fetch('./data/pois.json', { cache: 'no-cache' });
   if (!res.ok) {

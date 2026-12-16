@@ -1,12 +1,15 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { MapCanvas } from './components/map/MapCanvas';
 import { MapControls } from './components/map/MapControls';
 import { Sidebar } from './components/sidebar/Sidebar';
 import { PoiDrawer } from './components/detail/PoiDrawer';
 import { PhotoLightbox } from './components/detail/PhotoLightbox';
-import { PoiEditor } from './components/editor/PoiEditor';
 import { useMapStore } from './store/useMapStore';
 import { loadPoiDataset } from './utils/dataLoader';
+
+const PoiEditor = lazy(() =>
+  import('./components/editor/PoiEditor').then((m) => ({ default: m.PoiEditor }))
+);
 
 export function App() {
   const appMode = useMapStore((s) => s.appMode);
@@ -53,7 +56,17 @@ export function App() {
   }, [setDataset, setError, setActivePoiId]);
 
   if (appMode === 'editor') {
-    return <PoiEditor />;
+    return (
+      <Suspense
+        fallback={
+          <div className="h-[100dvh] w-screen flex items-center justify-center bg-stone-50 text-xs text-stone-500">
+            正在打开编辑器...
+          </div>
+        }
+      >
+        <PoiEditor />
+      </Suspense>
+    );
   }
 
   return (

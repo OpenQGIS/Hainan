@@ -1,18 +1,29 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { resolvePhotoUrl } from '../../utils/dataLoader';
+import { resolvePhotoUrl, resolveThumbUrl } from '../../utils/dataLoader';
 
 interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
+  /** Use 320px WebP thumbnail when available, with automatic fallback to original */
+  preferThumb?: boolean;
 }
 
-export function SafeImage({ src, alt, className = '' }: SafeImageProps) {
-  const [failed, setFailed] = useState(false);
-  const resolved = resolvePhotoUrl(src);
+export function SafeImage({ src, alt, className = '', preferThumb = false }: SafeImageProps) {
+  const thumbUrl = preferThumb ? resolveThumbUrl(src) : '';
+  const origUrl = resolvePhotoUrl(src);
+  const initialUrl = preferThumb && thumbUrl ? thumbUrl : origUrl;
 
-  if (!resolved || failed) {
+  const [activeSrc, setActiveSrc] = useState(initialUrl);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setActiveSrc(initialUrl);
+    setFailed(false);
+  }, [initialUrl]);
+
+  if (!activeSrc || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-stone-100 text-stone-400 p-3 text-center ${className}`}
@@ -28,10 +39,17 @@ export function SafeImage({ src, alt, className = '' }: SafeImageProps) {
 
   return (
     <img
-      src={resolved}
+      src={activeSrc}
       alt={alt}
       loading="lazy"
-      onError={() => setFailed(true)}
+      decoding="async"
+      onError={() => {
+        if (activeSrc !== origUrl && origUrl) {
+          setActiveSrc(origUrl);
+        } else {
+          setFailed(true);
+        }
+      }}
       className={className}
     />
   );

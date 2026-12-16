@@ -364,7 +364,12 @@ export function PoiEditor() {
                 >
                   <div className="w-8 h-8 rounded-md overflow-hidden bg-stone-200 shrink-0">
                     {cover ? (
-                      <SafeImage src={cover} alt={p.name} className="w-full h-full object-cover" />
+                      <SafeImage
+                        src={cover}
+                        alt={p.name}
+                        preferThumb
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-stone-400">
                         <ImagePlus className="w-3.5 h-3.5" />
@@ -546,6 +551,7 @@ export function PoiEditor() {
                 <SafeImage
                   src={photo.url}
                   alt={photo.caption || draft.name}
+                  preferThumb
                   className="w-full h-full object-cover"
                 />
                 {idx === 0 && (

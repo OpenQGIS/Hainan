@@ -193,6 +193,7 @@ export function Sidebar() {
                   <SafeImage
                     src={cover}
                     alt={poi.name}
+                    preferThumb
                     className="w-full h-full object-cover"
                   />
                   {/* Mobile-only clean bottom title overlay */}

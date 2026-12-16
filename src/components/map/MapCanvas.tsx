@@ -4,7 +4,7 @@ import { BASEMAPS, DEFAULT_VIEW } from '../../config/map.config';
 import { getCategoryMeta } from '../../config/categories.config';
 import { filterPois, useMapStore } from '../../store/useMapStore';
 import { toMapCoord } from '../../utils/coord';
-import { resolvePhotoUrl } from '../../utils/dataLoader';
+import { resolvePhotoUrl, resolveThumbUrl } from '../../utils/dataLoader';
 import { createHeadingConeElement } from '../../utils/heading';
 import { loadViewPrefs, saveViewPrefs } from '../../utils/viewPrefs';
 import type { BasemapId } from '../../types/poi';
@@ -188,7 +188,9 @@ export function MapCanvas() {
       const [lng, lat] = toMapCoord(poi.lng, poi.lat, crs, targetCrs);
       const isActive = poi.id === activePoiId;
       const catMeta = getCategoryMeta(poi.category);
-      const coverUrl = poi.photos[0]?.url ? resolvePhotoUrl(poi.photos[0].url) : '';
+      const rawCover = poi.photos[0]?.url || '';
+      const coverThumbUrl = rawCover ? resolveThumbUrl(rawCover) : '';
+      const coverOrigUrl = rawCover ? resolvePhotoUrl(rawCover) : '';
 
       // Outer container MUST stay transform/transition-free so MapLibre's positioning never jitters
       const el = document.createElement('div');
@@ -209,7 +211,7 @@ export function MapCanvas() {
       btn.className =
         'group absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none cursor-pointer';
 
-      if (markerMode === 'photo' && coverUrl) {
+      if (markerMode === 'photo' && coverThumbUrl) {
         // Bubble floats cleanly above the exact (0,0) coordinate anchor
         const bubbleWrap = document.createElement('div');
         bubbleWrap.className = `absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center origin-bottom transition-all duration-200 ${
@@ -229,9 +231,15 @@ export function MapCanvas() {
         }`;
 
         const img = document.createElement('img');
-        img.src = coverUrl;
+        img.src = coverThumbUrl;
         img.alt = poi.name;
         img.loading = 'lazy';
+        img.decoding = 'async';
+        img.onerror = () => {
+          if (img.src !== coverOrigUrl && coverOrigUrl) {
+            img.src = coverOrigUrl;
+          }
+        };
         img.className = 'w-full h-full object-cover rounded-[10px] bg-stone-200';
         frame.appendChild(img);
 
