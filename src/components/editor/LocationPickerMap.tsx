@@ -27,14 +27,25 @@ function buildStyle(basemapId: BasemapId): maplibregl.StyleSpecification {
   const layers: maplibregl.LayerSpecification[] = [
     { id: 'base', type: 'raster', source: 'base', minzoom: 0, maxzoom: 22 },
   ];
-  if (cfg.overlayTiles?.length) {
-    sources.overlay = {
-      type: 'raster',
-      tiles: cfg.overlayTiles,
-      tileSize: 256,
-      maxzoom: cfg.maxzoom,
-    };
-    layers.push({ id: 'overlay', type: 'raster', source: 'overlay', minzoom: 0, maxzoom: 22 });
+  if (cfg.overlays?.length) {
+    cfg.overlays.forEach((ov) => {
+      sources[ov.id] = {
+        type: 'raster',
+        tiles: ov.tiles,
+        tileSize: 256,
+        maxzoom: ov.maxzoom,
+      };
+      layers.push({
+        id: `${ov.id}-layer`,
+        type: 'raster',
+        source: ov.id,
+        minzoom: 0,
+        maxzoom: 22,
+        paint: {
+          'raster-opacity': ov.opacity ?? 1,
+        },
+      });
+    });
   }
   return { version: 8, sources, layers };
 }

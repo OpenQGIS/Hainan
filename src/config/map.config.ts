@@ -1,11 +1,18 @@
 import type { BasemapId, CoordinateSystem } from '../types/poi';
 
+export interface OverlayTileConfig {
+  id: string;
+  tiles: string[];
+  maxzoom: number;
+  opacity?: number;
+}
+
 export interface BasemapConfig {
   id: BasemapId;
   label: string;
   crs: CoordinateSystem;
   tiles: string[];
-  overlayTiles?: string[];
+  overlays?: OverlayTileConfig[];
   attribution: string;
   maxzoom: number;
 }
@@ -41,19 +48,36 @@ export const BASEMAPS: Record<BasemapId, BasemapConfig> = {
       'https://webst03.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
       'https://webst04.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
     ],
-    overlayTiles: [
-      'https://webst01.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
-      'https://webst02.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
+    overlays: [
+      {
+        id: 'amap-labels',
+        tiles: [
+          'https://webst01.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
+          'https://webst02.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
+        ],
+        maxzoom: 18,
+        opacity: 1,
+      },
     ],
     attribution: '© 高德卫星影像',
     maxzoom: 18,
   },
   'osm-standard': {
     id: 'osm-standard',
-    label: 'OSM 国际',
+    label: 'OSM.de',
     crs: 'WGS-84',
-    tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-    attribution: '© OpenStreetMap contributors',
+    tiles: ['https://tile.openstreetmap.de/{z}/{x}/{y}.png'],
+    overlays: [
+      {
+        id: 'esri-hillshade-multiply',
+        tiles: [
+          'hillshade-multiply://https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
+        ],
+        maxzoom: 13,
+        opacity: 0.85,
+      },
+    ],
+    attribution: '© OpenStreetMap.de · Esri World Hillshade',
     maxzoom: 18,
   },
 };
