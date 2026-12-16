@@ -6,6 +6,7 @@ import { filterPois, useMapStore } from '../../store/useMapStore';
 import { toMapCoord } from '../../utils/coord';
 import { resolvePhotoUrl } from '../../utils/dataLoader';
 import { createHeadingConeElement } from '../../utils/heading';
+import { loadViewPrefs, saveViewPrefs } from '../../utils/viewPrefs';
 import type { BasemapId } from '../../types/poi';
 
 const HEADING_MIN_ZOOM = 17;
@@ -63,7 +64,8 @@ export function MapCanvas() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
-  const basemapRef = useRef<BasemapId>('amap-standard');
+  const basemap = useMapStore((s) => s.basemap);
+  const basemapRef = useRef<BasemapId>(basemap);
 
   const pois = useMapStore((s) => s.pois);
   const crs = useMapStore((s) => s.crs);
@@ -71,7 +73,6 @@ export function MapCanvas() {
   const selectedCity = useMapStore((s) => s.selectedCity);
   const selectedCategory = useMapStore((s) => s.selectedCategory);
   const activePoiId = useMapStore((s) => s.activePoiId);
-  const basemap = useMapStore((s) => s.basemap);
   const markerMode = useMapStore((s) => s.markerMode);
   const fitBoundsTrigger = useMapStore((s) => s.fitBoundsTrigger);
   const setActivePoiId = useMapStore((s) => s.setActivePoiId);
@@ -84,11 +85,12 @@ export function MapCanvas() {
   // Initialize MapLibre instance
   useEffect(() => {
     if (!containerRef.current) return;
+    const savedCamera = loadViewPrefs().camera;
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: buildBasemapStyle(basemapRef.current),
-      center: DEFAULT_VIEW.center,
-      zoom: DEFAULT_VIEW.zoom,
+      center: savedCamera?.center ?? DEFAULT_VIEW.center,
+      zoom: savedCamera?.zoom ?? DEFAULT_VIEW.zoom,
       minZoom: DEFAULT_VIEW.minZoom,
       maxZoom: DEFAULT_VIEW.maxZoom,
       attributionControl: { compact: true },
@@ -106,11 +108,23 @@ export function MapCanvas() {
       });
     };
 
+    const persistCamera = () => {
+      const c = map.getCenter();
+      saveViewPrefs({
+        camera: {
+          center: [Number(c.lng.toFixed(6)), Number(c.lat.toFixed(6))],
+          zoom: Number(map.getZoom().toFixed(2)),
+        },
+      });
+    };
+
     map.on('zoom', syncHeadingVisibility);
+    map.on('moveend', persistCamera);
     mapRef.current = map;
 
     return () => {
       map.off('zoom', syncHeadingVisibility);
+      map.off('moveend', persistCamera);
       markersRef.current.forEach((m) => m.remove());
       markersRef.current.clear();
       map.remove();

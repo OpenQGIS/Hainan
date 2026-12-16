@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { loadViewPrefs, saveViewPrefs } from '../utils/viewPrefs';
 import type {
   BasemapId,
   CoordinateSystem,
@@ -6,6 +7,8 @@ import type {
   PoiCategory,
   PoiItem,
 } from '../types/poi';
+
+const initialPrefs = loadViewPrefs();
 
 export type AppMode = 'map' | 'editor';
 
@@ -62,12 +65,12 @@ export const useMapStore = create<MapStoreState>((set) => ({
   error: null,
 
   searchQuery: '',
-  selectedCity: 'all',
-  selectedCategory: 'all',
+  selectedCity: initialPrefs.selectedCity ?? 'all',
+  selectedCategory: initialPrefs.selectedCategory ?? 'all',
 
   activePoiId: null,
-  basemap: 'amap-standard',
-  markerMode: 'photo',
+  basemap: initialPrefs.basemap ?? 'amap-standard',
+  markerMode: initialPrefs.markerMode ?? 'photo',
   sidebarOpen: typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   fitBoundsTrigger: 0,
   lightbox: null,
@@ -78,8 +81,14 @@ export const useMapStore = create<MapStoreState>((set) => ({
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error, loading: false }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
-  setSelectedCity: (selectedCity) => set({ selectedCity }),
-  setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
+  setSelectedCity: (selectedCity) => {
+    saveViewPrefs({ selectedCity });
+    set({ selectedCity });
+  },
+  setSelectedCategory: (selectedCategory) => {
+    saveViewPrefs({ selectedCategory });
+    set({ selectedCategory });
+  },
   setActivePoiId: (activePoiId) => {
     if (activePoiId) {
       window.history.replaceState(null, '', `#poi=${encodeURIComponent(activePoiId)}`);
@@ -88,8 +97,14 @@ export const useMapStore = create<MapStoreState>((set) => ({
     }
     set({ activePoiId });
   },
-  setBasemap: (basemap) => set({ basemap }),
-  setMarkerMode: (markerMode) => set({ markerMode }),
+  setBasemap: (basemap) => {
+    saveViewPrefs({ basemap });
+    set({ basemap });
+  },
+  setMarkerMode: (markerMode) => {
+    saveViewPrefs({ markerMode });
+    set({ markerMode });
+  },
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   triggerFitBounds: () => set((s) => ({ fitBoundsTrigger: s.fitBoundsTrigger + 1 })),
   openLightbox: (poiId, photoIndex) => set({ lightbox: { poiId, photoIndex } }),

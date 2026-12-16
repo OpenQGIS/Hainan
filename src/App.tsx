@@ -27,6 +27,12 @@ export function App() {
           pois: dataset.pois,
         });
 
+        // Reset remembered city filter if it no longer exists in the dataset
+        const currentCity = useMapStore.getState().selectedCity;
+        if (currentCity !== 'all' && !dataset.pois.some((p) => p.city === currentCity)) {
+          useMapStore.getState().setSelectedCity('all');
+        }
+
         // Support deep linking via #poi=<id> (e.g. from AscendMap GPX links)
         const match = window.location.hash.match(/^#poi=(.+)$/);
         if (match) {
