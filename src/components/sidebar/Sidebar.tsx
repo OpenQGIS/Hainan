@@ -56,12 +56,14 @@ export function Sidebar() {
         onClick={() => setSidebarOpen(false)}
       />
 
-      <aside className="fixed inset-y-0 left-0 w-[86vw] max-w-sm z-40 md:static md:w-80 md:z-20 shrink-0 h-full bg-white border-r border-stone-200/90 flex flex-col shadow-xl md:shadow-sm">
+      <aside className="fixed inset-y-0 left-0 w-44 z-40 md:static md:w-80 md:z-20 shrink-0 h-full bg-white border-r border-stone-200/90 flex flex-col shadow-xl md:shadow-sm">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-stone-100 flex items-start justify-between gap-2">
-        <div>
-          <h1 className="text-base font-semibold tracking-tight text-stone-900">{title}</h1>
-          <div className="mt-1 flex items-center gap-2 text-[11px] text-stone-500">
+      <div className="px-3 py-2.5 md:px-4 md:pt-4 md:pb-3 border-b border-stone-100 flex items-center md:items-start justify-between gap-1.5">
+        <div className="min-w-0">
+          <h1 className="text-sm md:text-base font-semibold tracking-tight text-stone-900 truncate">
+            {title}
+          </h1>
+          <div className="hidden md:flex mt-1 items-center gap-2 text-[11px] text-stone-500">
             <span>{pois.length} 个点位</span>
             <span className="text-stone-300">·</span>
             <span>{totalPhotos} 张照片</span>
@@ -75,15 +77,15 @@ export function Sidebar() {
           type="button"
           onClick={() => setSidebarOpen(false)}
           title="收起列表"
-          className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition"
+          className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition shrink-0"
         >
           <PanelLeftClose className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Search & Filters */}
-      <div className="px-4 py-3 space-y-2.5 border-b border-stone-100 bg-stone-50/60">
-        <div className="relative">
+      {/* Search & Filters (compact city pills on mobile, full filters on desktop) */}
+      <div className="px-2.5 py-2 md:px-4 md:py-3 space-y-2 md:space-y-2.5 border-b border-stone-100 bg-stone-50/60">
+        <div className="relative hidden md:block">
           <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -105,7 +107,7 @@ export function Sidebar() {
 
         {/* City pills */}
         {cities.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1 md:gap-1.5">
             <button
               type="button"
               onClick={() => setSelectedCity('all')}
@@ -115,7 +117,7 @@ export function Sidebar() {
                   : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300'
               }`}
             >
-              全部区域
+              全部
             </button>
             {cities.map((city) => (
               <button
@@ -134,8 +136,8 @@ export function Sidebar() {
           </div>
         )}
 
-        {/* Category filter */}
-        <div className="flex flex-wrap gap-1">
+        {/* Category filter (desktop only to keep mobile ultra-clean) */}
+        <div className="hidden md:flex flex-wrap gap-1">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
@@ -165,7 +167,7 @@ export function Sidebar() {
       </div>
 
       {/* POI Cards */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2">
+      <div className="flex-1 overflow-y-auto p-2 md:p-3 space-y-2">
         {filteredPois.length === 0 ? (
           <div className="py-12 text-center text-xs text-stone-400">
             没有匹配的 POI 点位
@@ -181,25 +183,32 @@ export function Sidebar() {
                 key={poi.id}
                 type="button"
                 onClick={() => handleSelectPoi(poi.id)}
-                className={`w-full text-left flex gap-3 p-2 rounded-xl border transition-all ${
+                className={`w-full text-left block md:flex md:gap-3 p-0 md:p-2 rounded-xl border overflow-hidden transition-all ${
                   isActive
-                    ? 'bg-teal-50/70 border-teal-600/60 shadow-xs'
-                    : 'bg-white border-stone-200/70 hover:border-stone-300 hover:bg-stone-50/60'
+                    ? 'bg-teal-50/70 border-teal-600 ring-2 ring-teal-600/30 md:ring-0 md:border-teal-600/60 shadow-xs'
+                    : 'bg-white border-stone-200/80 hover:border-stone-300 hover:bg-stone-50/60'
                 }`}
               >
-                <div className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+                <div className="relative w-full aspect-[4/3] md:w-20 md:h-20 md:aspect-auto shrink-0 md:rounded-lg overflow-hidden bg-stone-100">
                   <SafeImage
                     src={cover}
                     alt={poi.name}
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px]">
+                  {/* Mobile-only clean bottom title overlay */}
+                  <div className="md:hidden absolute inset-x-0 bottom-0 px-2 py-1.5 bg-gradient-to-t from-black/75 via-black/35 to-transparent">
+                    <div className="text-[11px] font-medium text-white truncate">
+                      {poi.name}
+                    </div>
+                  </div>
+                  <span className="absolute top-1.5 right-1.5 md:top-auto md:bottom-1 md:right-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px]">
                     <Camera className="w-2.5 h-2.5" />
                     {poi.photos.length}
                   </span>
                 </div>
 
-                <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
+                {/* Desktop-only text metadata */}
+                <div className="hidden md:flex min-w-0 flex-1 flex-col justify-between py-0.5">
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span
@@ -237,20 +246,21 @@ export function Sidebar() {
       </div>
 
       {/* Footer Actions */}
-      <div className="p-3 border-t border-stone-100 bg-stone-50/70 flex items-center justify-between gap-2">
+      <div className="p-2.5 md:p-3 border-t border-stone-100 bg-stone-50/70 flex items-center justify-between gap-2">
         {import.meta.env.DEV ? (
           <button
             type="button"
             onClick={() => setAppMode('editor')}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium shadow-xs transition"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium shadow-xs transition"
           >
             <PencilLine className="w-3.5 h-3.5" />
-            打开素材编辑器
+            <span className="md:hidden">编辑器</span>
+            <span className="hidden md:inline">打开素材编辑器</span>
           </button>
         ) : (
-          <span className="text-[11px] text-stone-400">海南环岛图志 · 在线版</span>
+          <span className="text-[11px] text-stone-400 truncate">海南环岛图志</span>
         )}
-        <span className="text-[11px] font-mono text-stone-400 px-1.5">
+        <span className="text-[11px] font-mono text-stone-400 px-1 shrink-0">
           {filteredPois.length}/{pois.length}
         </span>
       </div>
