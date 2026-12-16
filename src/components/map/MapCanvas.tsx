@@ -106,11 +106,17 @@ export function MapCanvas() {
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 
     const syncHeadingVisibility = () => {
-      const visible = map.getZoom() >= HEADING_MIN_ZOOM;
+      const showHeading = map.getZoom() >= HEADING_MIN_ZOOM;
       markersRef.current.forEach((marker) => {
-        const cone = marker.getElement().querySelector<HTMLElement>('[data-heading-cone="true"]');
+        const root = marker.getElement();
+        const cone = root.querySelector<HTMLElement>('[data-heading-cone="true"]');
         if (cone) {
-          cone.style.opacity = visible ? '1' : '0';
+          cone.style.opacity = showHeading ? '1' : '0';
+        }
+        const photoBubble = root.querySelector<HTMLElement>('[data-hide-on-heading="true"]');
+        if (photoBubble) {
+          photoBubble.style.opacity = showHeading ? '0' : '1';
+          photoBubble.style.pointerEvents = showHeading ? 'none' : 'auto';
         }
       });
     };
@@ -189,8 +195,11 @@ export function MapCanvas() {
       el.className = 'relative w-0 h-0 select-none';
       el.style.zIndex = isActive ? '30' : '10';
 
-      if (typeof poi.heading === 'number' && Number.isFinite(poi.heading)) {
-        const cone = createHeadingConeElement(poi.heading, map.getZoom() >= HEADING_MIN_ZOOM);
+      const hasHeading = typeof poi.heading === 'number' && Number.isFinite(poi.heading);
+      const showHeadingNow = hasHeading && map.getZoom() >= HEADING_MIN_ZOOM;
+
+      if (hasHeading) {
+        const cone = createHeadingConeElement(poi.heading!, showHeadingNow);
         el.appendChild(cone);
       }
 
@@ -203,9 +212,14 @@ export function MapCanvas() {
       if (markerMode === 'photo' && coverUrl) {
         // Bubble floats cleanly above the exact (0,0) coordinate anchor
         const bubbleWrap = document.createElement('div');
-        bubbleWrap.className = `absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center origin-bottom transition-transform duration-150 ${
+        bubbleWrap.className = `absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center origin-bottom transition-all duration-200 ${
           isActive ? 'scale-110' : 'group-hover:scale-105'
         }`;
+        if (hasHeading) {
+          bubbleWrap.dataset.hideOnHeading = 'true';
+          bubbleWrap.style.opacity = showHeadingNow ? '0' : '1';
+          bubbleWrap.style.pointerEvents = showHeadingNow ? 'none' : 'auto';
+        }
 
         const frame = document.createElement('div');
         frame.className = `relative z-10 w-14 h-14 rounded-xl overflow-hidden bg-white p-0.5 shadow-lg ${

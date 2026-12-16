@@ -155,6 +155,22 @@
           "source": ""
         }
       ]
+    },
+    {
+      "id": "poi-bxp0",
+      "name": "骑楼老街",
+      "city": "海口",
+      "category": "photo_spot",
+      "lng": 110.342381,
+      "lat": 20.042886,
+      "photos": [
+        {
+          "url": "images/文昌_海口_骑楼老街.jpg",
+          "caption": "",
+          "source": ""
+        }
+      ],
+      "heading": 41
     }
   ]
 }
