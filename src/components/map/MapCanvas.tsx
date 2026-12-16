@@ -9,7 +9,7 @@ import { createHeadingConeElement } from '../../utils/heading';
 import { loadViewPrefs, saveViewPrefs } from '../../utils/viewPrefs';
 import type { BasemapId } from '../../types/poi';
 
-const HEADING_MIN_ZOOM = 17;
+const HEADING_MIN_ZOOM = 15;
 
 function buildBasemapStyle(basemapId: BasemapId): maplibregl.StyleSpecification {
   const cfg = BASEMAPS[basemapId];

@@ -132,7 +132,7 @@ export function PoiDrawer() {
           {typeof poi.heading === 'number' && Number.isFinite(poi.heading) && (
             <div className="flex items-center gap-2 text-stone-600">
               <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0" />
-              <span>拍摄朝向：{formatHeading(poi.heading)}（地图 17 级以上显示扇形）</span>
+              <span>拍摄朝向：{formatHeading(poi.heading)}（地图 15 级以上显示扇形）</span>
             </div>
           )}
 
