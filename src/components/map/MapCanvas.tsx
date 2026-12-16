@@ -1,0 +1,271 @@
+import { useEffect, useMemo, useRef } from 'react';
+import maplibregl from 'maplibre-gl';
+import { BASEMAPS, DEFAULT_VIEW } from '../../config/map.config';
+import { getCategoryMeta } from '../../config/categories.config';
+import { filterPois, useMapStore } from '../../store/useMapStore';
+import { toMapCoord } from '../../utils/coord';
+import { resolvePhotoUrl } from '../../utils/dataLoader';
+import type { BasemapId } from '../../types/poi';
+
+function buildBasemapStyle(basemapId: BasemapId): maplibregl.StyleSpecification {
+  const cfg = BASEMAPS[basemapId];
+  const sources: maplibregl.StyleSpecification['sources'] = {
+    base: {
+      type: 'raster',
+      tiles: cfg.tiles,
+      tileSize: 256,
+      maxzoom: cfg.maxzoom,
+      attribution: cfg.attribution,
+    },
+  };
+  const layers: maplibregl.LayerSpecification[] = [
+    {
+      id: 'base-layer',
+      type: 'raster',
+      source: 'base',
+      minzoom: 0,
+      maxzoom: 22,
+    },
+  ];
+
+  if (cfg.overlayTiles?.length) {
+    sources.labelOverlay = {
+      type: 'raster',
+      tiles: cfg.overlayTiles,
+      tileSize: 256,
+      maxzoom: cfg.maxzoom,
+    };
+    layers.push({
+      id: 'label-overlay-layer',
+      type: 'raster',
+      source: 'labelOverlay',
+      minzoom: 0,
+      maxzoom: 22,
+    });
+  }
+
+  return {
+    version: 8,
+    sources,
+    layers,
+  };
+}
+
+export function MapCanvas() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
+  const basemapRef = useRef<BasemapId>('amap-standard');
+
+  const pois = useMapStore((s) => s.pois);
+  const crs = useMapStore((s) => s.crs);
+  const searchQuery = useMapStore((s) => s.searchQuery);
+  const selectedCity = useMapStore((s) => s.selectedCity);
+  const selectedCategory = useMapStore((s) => s.selectedCategory);
+  const activePoiId = useMapStore((s) => s.activePoiId);
+  const basemap = useMapStore((s) => s.basemap);
+  const markerMode = useMapStore((s) => s.markerMode);
+  const fitBoundsTrigger = useMapStore((s) => s.fitBoundsTrigger);
+  const setActivePoiId = useMapStore((s) => s.setActivePoiId);
+
+  const filteredPois = useMemo(
+    () => filterPois(pois, searchQuery, selectedCity, selectedCategory),
+    [pois, searchQuery, selectedCity, selectedCategory]
+  );
+
+  // Initialize MapLibre instance
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: buildBasemapStyle(basemapRef.current),
+      center: DEFAULT_VIEW.center,
+      zoom: DEFAULT_VIEW.zoom,
+      minZoom: DEFAULT_VIEW.minZoom,
+      maxZoom: DEFAULT_VIEW.maxZoom,
+      attributionControl: { compact: true },
+    });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+    mapRef.current = map;
+
+    return () => {
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current.clear();
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Switch basemap
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || basemapRef.current === basemap) return;
+    basemapRef.current = basemap;
+    map.setStyle(buildBasemapStyle(basemap));
+  }, [basemap]);
+
+  // Render markers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current.clear();
+
+    const targetCrs = BASEMAPS[basemap].crs;
+
+    filteredPois.forEach((poi) => {
+      const [lng, lat] = toMapCoord(poi.lng, poi.lat, crs, targetCrs);
+      const isActive = poi.id === activePoiId;
+      const catMeta = getCategoryMeta(poi.category);
+      const coverUrl = poi.photos[0]?.url ? resolvePhotoUrl(poi.photos[0].url) : '';
+
+      // Outer container MUST stay transform/transition-free so MapLibre's positioning never jitters
+      const el = document.createElement('div');
+      el.className = 'relative w-0 h-0 select-none';
+      el.style.zIndex = isActive ? '30' : '10';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.title = poi.name;
+      btn.className =
+        'group absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none cursor-pointer';
+
+      if (markerMode === 'photo' && coverUrl) {
+        // Bubble floats cleanly above the exact (0,0) coordinate anchor
+        const bubbleWrap = document.createElement('div');
+        bubbleWrap.className = `absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center origin-bottom transition-transform duration-150 ${
+          isActive ? 'scale-110' : 'group-hover:scale-105'
+        }`;
+
+        const frame = document.createElement('div');
+        frame.className = `relative z-10 w-14 h-14 rounded-xl overflow-hidden bg-white p-0.5 shadow-lg ${
+          isActive
+            ? 'ring-2 ring-teal-600 shadow-teal-900/25'
+            : 'ring-1 ring-black/15 group-hover:ring-teal-500'
+        }`;
+
+        const img = document.createElement('img');
+        img.src = coverUrl;
+        img.alt = poi.name;
+        img.loading = 'lazy';
+        img.className = 'w-full h-full object-cover rounded-[10px] bg-stone-200';
+        frame.appendChild(img);
+
+        if (poi.photos.length > 1) {
+          const badge = document.createElement('span');
+          badge.className =
+            'absolute top-1 right-1 px-1.5 rounded-full bg-black/65 text-white text-[10px] font-medium leading-4';
+          badge.textContent = String(poi.photos.length);
+          frame.appendChild(badge);
+        }
+
+        const pointer = document.createElement('div');
+        pointer.className = `relative z-0 w-2.5 h-2.5 -mt-1.5 rotate-45 shadow-sm ${
+          isActive ? 'bg-teal-600' : 'bg-white'
+        }`;
+
+        bubbleWrap.appendChild(frame);
+        bubbleWrap.appendChild(pointer);
+
+        // Exact coordinate anchor dot pinned at (0,0)
+        const anchorDot = document.createElement('div');
+        anchorDot.className = `w-3 h-3 rounded-full border-2 border-white shadow ${
+          isActive ? 'bg-teal-600 ring-4 ring-teal-500/30' : 'bg-stone-800'
+        }`;
+
+        // Label sits below the anchor dot
+        const label = document.createElement('span');
+        label.className = `absolute top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap shadow-sm border ${
+          isActive
+            ? 'bg-teal-700 text-white border-teal-700'
+            : 'bg-white/95 text-stone-800 border-stone-200/80'
+        }`;
+        label.textContent = poi.name;
+
+        btn.appendChild(bubbleWrap);
+        btn.appendChild(anchorDot);
+        btn.appendChild(label);
+      } else {
+        const dot = document.createElement('div');
+        dot.className = `w-5 h-5 rounded-full border-2 border-white shadow-md flex items-center justify-center transition-transform duration-150 ${
+          isActive ? 'scale-125 ring-4 ring-teal-500/35' : 'group-hover:scale-110'
+        }`;
+        dot.style.backgroundColor = catMeta.color;
+
+        const inner = document.createElement('div');
+        inner.className = 'w-1.5 h-1.5 rounded-full bg-white';
+        dot.appendChild(inner);
+
+        const label = document.createElement('span');
+        label.className = `absolute top-4 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap shadow-sm border ${
+          isActive
+            ? 'bg-stone-900 text-white border-stone-900'
+            : 'bg-white/95 text-stone-800 border-stone-200/80'
+        }`;
+        label.textContent = poi.name;
+
+        btn.appendChild(dot);
+        btn.appendChild(label);
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActivePoiId(poi.id);
+      });
+
+      el.appendChild(btn);
+
+      const marker = new maplibregl.Marker({
+        element: el,
+        anchor: 'center',
+      })
+        .setLngLat([lng, lat])
+        .addTo(map);
+
+      markersRef.current.set(poi.id, marker);
+    });
+  }, [filteredPois, activePoiId, basemap, crs, markerMode, setActivePoiId]);
+
+  // Fly to active POI
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !activePoiId) return;
+    const poi = pois.find((p) => p.id === activePoiId);
+    if (!poi) return;
+    const [lng, lat] = toMapCoord(poi.lng, poi.lat, crs, BASEMAPS[basemap].crs);
+    map.flyTo({
+      center: [lng, lat],
+      zoom: Math.max(map.getZoom(), 11.5),
+      duration: 750,
+      essential: true,
+    });
+  }, [activePoiId, pois, crs, basemap]);
+
+  // Fit bounds when requested
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || fitBoundsTrigger === 0) return;
+
+    if (filteredPois.length === 0) {
+      map.flyTo({ center: DEFAULT_VIEW.center, zoom: DEFAULT_VIEW.zoom, duration: 600 });
+      return;
+    }
+
+    const targetCrs = BASEMAPS[basemap].crs;
+    if (filteredPois.length === 1) {
+      const [lng, lat] = toMapCoord(filteredPois[0].lng, filteredPois[0].lat, crs, targetCrs);
+      map.flyTo({ center: [lng, lat], zoom: 12, duration: 600 });
+      return;
+    }
+
+    const bounds = new maplibregl.LngLatBounds();
+    filteredPois.forEach((poi) => {
+      bounds.extend(toMapCoord(poi.lng, poi.lat, crs, targetCrs));
+    });
+    map.fitBounds(bounds, { padding: 90, maxZoom: 13, duration: 700 });
+  }, [fitBoundsTrigger, filteredPois, crs, basemap]);
+
+  return <div ref={containerRef} className="w-full h-full bg-stone-200" />;
+}

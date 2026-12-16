@@ -1,0 +1,120 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+function localDataApiPlugin(): Plugin {
+  const dataDir = path.resolve(process.cwd(), 'public', 'data');
+  const poisFile = path.join(dataDir, 'pois.json');
+  const imagesDir = path.join(dataDir, 'images');
+
+  return {
+    name: 'local-data-api',
+    configureServer(server) {
+      server.middlewares.use('/api/pois', (req, res, next) => {
+        if (req.method !== 'POST') return next();
+
+        let body = '';
+        req.on('data', (chunk) => {
+          body += chunk;
+        });
+        req.on('end', () => {
+          try {
+            const parsed = JSON.parse(body);
+            if (!parsed || !Array.isArray(parsed.pois)) {
+              res.statusCode = 400;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'Invalid payload: pois array required' }));
+              return;
+            }
+            fs.mkdirSync(dataDir, { recursive: true });
+            const output = {
+              title: parsed.title || '海南环岛图志',
+              crs: parsed.crs === 'WGS-84' ? 'WGS-84' : 'GCJ-02',
+              updatedAt: new Date().toISOString().slice(0, 10),
+              pois: parsed.pois,
+            };
+            fs.writeFileSync(poisFile, JSON.stringify(output, null, 2) + '\n', 'utf-8');
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: true, count: output.pois.length }));
+          } catch (err) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(
+              JSON.stringify({ error: err instanceof Error ? err.message : 'Save failed' })
+            );
+          }
+        });
+      });
+
+      server.middlewares.use('/api/upload-image', (req, res, next) => {
+        if (req.method !== 'POST') return next();
+
+        let body = '';
+        req.on('data', (chunk) => {
+          body += chunk;
+        });
+        req.on('end', () => {
+          try {
+            const { filename, dataBase64, folder } = JSON.parse(body) as {
+              filename?: string;
+              dataBase64?: string;
+              folder?: string;
+            };
+            if (!filename || !dataBase64) {
+              res.statusCode = 400;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'filename and dataBase64 are required' }));
+              return;
+            }
+
+            const ext = path.extname(filename).toLowerCase() || '.jpg';
+            const allowedExt = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
+            const safeExt = allowedExt.has(ext) ? ext : '.jpg';
+            const safeBase =
+              path
+                .basename(filename, ext)
+                .replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 48) || 'photo';
+
+            const safeFolder = folder
+              ? folder.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, '-').replace(/^-+|-+$/g, '')
+              : '';
+
+            const targetDir = safeFolder ? path.join(imagesDir, safeFolder) : imagesDir;
+            fs.mkdirSync(targetDir, { recursive: true });
+
+            const uniqueName = `${safeBase}-${Date.now().toString(36)}${safeExt}`;
+            const fullPath = path.join(targetDir, uniqueName);
+            const pureBase64 = dataBase64.replace(/^data:[^;]+;base64,/, '');
+            fs.writeFileSync(fullPath, Buffer.from(pureBase64, 'base64'));
+
+            const relUrl = safeFolder
+              ? `images/${safeFolder}/${uniqueName}`
+              : `images/${uniqueName}`;
+
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: true, url: relUrl }));
+          } catch (err) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(
+              JSON.stringify({ error: err instanceof Error ? err.message : 'Upload failed' })
+            );
+          }
+        });
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [react(), tailwindcss(), localDataApiPlugin()],
+  server: {
+    port: 5173,
+    open: false,
+  },
+});

@@ -1,0 +1,132 @@
+{
+  "title": "海南环岛图志",
+  "crs": "GCJ-02",
+  "updatedAt": "2026-12-16",
+  "pois": [
+    {
+      "id": "wenchang-dongjiao-yelin",
+      "name": "东郊椰林",
+      "city": "文昌",
+      "category": "scenic",
+      "lng": 110.858892,
+      "lat": 19.527806,
+      "day": 1,
+      "summary": "绵延海岸的万亩椰林半岛，公路穿行在无边绿浪与湛蓝海湾之间，无人机航拍视觉冲击力极强。",
+      "bestTime": "上午 9:00-11:00 顺光航拍，海水与椰林层次最通透",
+      "tags": [
+        "椰林公路",
+        "航拍",
+        "清澜湾"
+      ],
+      "photos": [
+        {
+          "url": "images/东郊椰林.jpg",
+          "caption": "航拍穿行于无边椰林海与碧蓝海湾之间的海岸公路"
+        }
+      ]
+    },
+    {
+      "id": "wenchang-foguangsi",
+      "name": "铜鼓岭佛光寺",
+      "city": "文昌",
+      "category": "photo_spot",
+      "lng": 111.030279,
+      "lat": 19.651725,
+      "day": 1,
+      "summary": "坐落于铜鼓岭东侧小澳湾畔，背山面海、金色大佛静望无垠南海与半月白沙滩，极具禅意与电影感。",
+      "bestTime": "上午顺光拍碧海与金佛背影，避开正午顶光",
+      "tags": [
+        "海边寺庙",
+        "小澳湾",
+        "航拍机位"
+      ],
+      "photos": [
+        {
+          "url": "images/佛光寺.jpg",
+          "caption": "俯拍金佛背影面朝小澳湾白沙滩与深蓝大海"
+        }
+      ]
+    },
+    {
+      "id": "wenchang-baohujiao",
+      "name": "抱虎角",
+      "city": "文昌",
+      "category": "photo_spot",
+      "lng": 110.941927,
+      "lat": 20.001276,
+      "day": 1,
+      "summary": "原生态花岗岩巨石岬角，标志性的白色海上升降观测栈桥延伸入碧绿海中，非常小众出片。",
+      "bestTime": "晴天上午至午后，海水呈现明显的蓝绿渐变",
+      "tags": [
+        "礁石海岸",
+        "海上栈桥",
+        "小众秘境"
+      ],
+      "photos": [
+        {
+          "url": "images/抱虎角.jpg",
+          "caption": "礁石群前景搭配延伸入海的白色观测栈桥"
+        }
+      ]
+    },
+    {
+      "id": "wenchang-mulanwan",
+      "name": "木兰湾",
+      "city": "文昌",
+      "category": "beach",
+      "lng": 110.6915,
+      "lat": 20.1588,
+      "day": 1,
+      "summary": "海南岛最北端海湾，集渔船停泊港湾、细腻白沙滩、浅蓝果冻海与大片原生态海岸礁石于一体。",
+      "bestTime": "晴天 10:00-15:00 海水最透亮，傍晚可看海岸日落",
+      "tags": [
+        "果冻海",
+        "渔船",
+        "礁石滩"
+      ],
+      "photos": [
+        {
+          "url": "images/木兰湾.jpg",
+          "caption": "渔船海湾、浅蓝果冻海与海岸礁石风光"
+        }
+      ]
+    },
+    {
+      "id": "wenchang-fengche-haian",
+      "name": "风车海岸",
+      "city": "文昌",
+      "category": "photo_spot",
+      "lng": 110.714008,
+      "lat": 20.087773,
+      "day": 1,
+      "summary": "文昌环岛旅游公路精华段，粉色骑行道沿海蜿蜒，一排彩绘白色巨型风车沿沙滩向天际延伸。",
+      "bestTime": "晴天白昼拍蓝天白云与彩绘风车，或 16:30 后柔和侧光",
+      "tags": [
+        "环岛旅游公路",
+        "风车",
+        "自驾"
+      ],
+      "photos": [
+        {
+          "url": "images/风车海岸.jpg",
+          "caption": "环岛旅游公路粉色车道与绵延海岸的风车阵列"
+        }
+      ]
+    },
+    {
+      "id": "poi-9p78",
+      "name": "石头公园",
+      "city": "文昌",
+      "category": "photo_spot",
+      "lng": 111.034759,
+      "lat": 19.634878,
+      "photos": [
+        {
+          "url": "images/poi-9p78/石头公园-mxpvac30.jpg",
+          "caption": "石头公园",
+          "source": ""
+        }
+      ]
+    }
+  ]
+}
